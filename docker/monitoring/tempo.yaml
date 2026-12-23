@@ -10,19 +10,6 @@ distributor:
         http:
           endpoint: 0.0.0.0:4318
 
-ingester:
-  lifecycler:
-    ring:
-      kvstore:
-        store: inmemory
-      replication_factor: 1
-  trace_idle_period: 10s
-  max_block_duration: 5m
-
-compactor:
-  compaction:
-    block_retention: 168h
-
 metrics_generator:
   ring:
     kvstore:
@@ -50,4 +37,3 @@ overrides:
       processors:
         - service-graphs
         - span-metrics
-        - local-blocks

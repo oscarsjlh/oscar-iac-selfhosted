@@ -1,6 +1,7 @@
 services:
   picard:
     container_name: picard
+    restart: unless-stopped
     networks:
       - reverse-proxy-network
     labels:
