@@ -48,8 +48,8 @@
     mode: "0755"
     recurse: yes
   loop: "{{ local_docker_compose.files }}"
-  # Handle Paperless and Immich separately so PostgreSQL and Redis retain their permissions.
-  when: item.path | basename not in ['paperless', 'immich']
+  # Handle Paperless, Immich, and Atuin separately so PostgreSQL and Redis retain their permissions.
+  when: item.path | basename not in ['paperless', 'immich', 'atuin']
 
 - name: Find Paperless entries except PostgreSQL and Redis data
   become: yes
@@ -95,6 +95,28 @@
     mode: "0755"
     recurse: "{{ item.isdir }}"
   loop: "{{ immich_permission_entries.files | default([]) }}"
+
+- name: Find Atuin entries except PostgreSQL data
+  become: yes
+  find:
+    paths: "{{ docker_deploy_path }}/atuin"
+    file_type: any
+    hidden: true
+    recurse: false
+    excludes:
+      - database
+  register: atuin_permission_entries
+  when: "'atuin' in (local_docker_compose.files | map(attribute='path') | map('basename') | list)"
+
+- name: Ensure Atuin permissions except PostgreSQL data
+  become: yes
+  file:
+    path: "{{ item.path }}"
+    owner: "{{ docker_volume_owner }}"
+    group: "{{ docker_volume_gid }}"
+    mode: "0755"
+    recurse: "{{ item.isdir }}"
+  loop: "{{ atuin_permission_entries.files | default([]) }}"
 
 - name: Ensure acme file exists
   ansible.builtin.stat:
