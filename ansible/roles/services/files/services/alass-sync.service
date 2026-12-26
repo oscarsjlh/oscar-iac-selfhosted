@@ -1,0 +1,8 @@
+[Unit]
+Description=Synchronize subtitles with alass
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/home/oscar/alass-sync/sync.sh

@@ -7,10 +7,27 @@
     path: "{{ systemd_path }}"
     state: directory
     mode: "0755"
+- name: Ensure local bin directory exists
+  file:
+    path: "{{ user_home }}/.local/bin"
+    state: directory
+    mode: "0755"
+
+- name: Download alass binary
+  get_url:
+    url: "https://github.com/kaegi/alass/releases/download/v2.0.0/alass-linux64"
+    dest: "{{ user_home }}/.local/bin/alass"
+    mode: "0755"
+
 - name: copy scripts
   copy:
     src: "scripts/"
     dest: "{{ user_home }}/"
+
+- name: Ensure alass sync script is executable
+  file:
+    path: "{{ user_home }}/alass-sync/sync.sh"
+    mode: "0755"
 
 - name: Copy all systemd service and timer files
   copy:
